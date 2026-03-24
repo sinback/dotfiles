@@ -1,0 +1,43 @@
+#!/bin/bash
+
+DEVICE=$1
+ACTION=$2
+
+STEP=0.05
+MIN=-1.0
+MAX=1.0
+
+case "$DEVICE" in
+    trackpoint)
+        HYPR_DEVICE="tpps/2-elan-trackpoint"
+        STATE_FILE="/tmp/sensitivity-trackpoint"
+        ;;
+    touchpad)
+        HYPR_DEVICE="synps/2-synaptics-touchpad"
+        STATE_FILE="/tmp/sensitivity-touchpad"
+        ;;
+    *)
+        exit 1
+        ;;
+esac
+
+current=$(cat "$STATE_FILE" 2>/dev/null || echo "0.00")
+
+case "$ACTION" in
+    up)
+        new=$(awk -v v="$current" -v s="$STEP" -v max="$MAX" \
+            'BEGIN { v+=s; if (v>max) v=max; printf "%.2f", v }')
+        echo "$new" > "$STATE_FILE"
+        hyprctl keyword "device[$HYPR_DEVICE]:sensitivity" "$new" > /dev/null
+        current=$new
+        ;;
+    down)
+        new=$(awk -v v="$current" -v s="$STEP" -v min="$MIN" \
+            'BEGIN { v-=s; if (v<min) v=min; printf "%.2f", v }')
+        echo "$new" > "$STATE_FILE"
+        hyprctl keyword "device[$HYPR_DEVICE]:sensitivity" "$new" > /dev/null
+        current=$new
+        ;;
+esac
+
+echo "$current"

@@ -75,6 +75,26 @@ button:hover {
     margin-right: 0;
 }
 
+/* Sensitivity modules - shared shape and size */
+#custom-trackpoint-sensitivity,
+#custom-touchpad-sensitivity {
+    padding: 0 10px;
+    min-width: 70px;
+    border-radius: 4px;
+    margin: 2px 4px;
+    font-weight: bold;
+}
+
+#custom-trackpoint-sensitivity {
+    background-color: #fd79a8;
+    color: #000000;
+}
+
+#custom-touchpad-sensitivity {
+    background-color: #55efc4;
+    color: #000000;
+}
+
 #clock {
     background-color: #64727D;
 }

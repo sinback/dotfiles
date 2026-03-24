@@ -7,7 +7,9 @@
         "hyprland/window"
     ],
     "modules-center": [
-        "clock"
+        "custom/trackpoint-sensitivity",
+        "clock",
+        "custom/touchpad-sensitivity"
     ],
     "modules-right": [
         "idle_inhibitor",
@@ -21,6 +23,25 @@
         "battery",
         "tray"
     ],
+    "custom/trackpoint-sensitivity": {
+        "exec": "~/.local/bin/sensitivity-waybar trackpoint",
+        "on-scroll-up": "~/.local/bin/sensitivity-waybar trackpoint up",
+        "on-scroll-down": "~/.local/bin/sensitivity-waybar trackpoint down",
+        // interval: display refresh rate in seconds, not the sensitivity step size
+        // (step size is STEP=0.05 in sensitivity-waybar)
+        "interval": 1,
+        "format": "TP {}",
+        "tooltip": false
+    },
+    "custom/touchpad-sensitivity": {
+        "exec": "~/.local/bin/sensitivity-waybar touchpad",
+        "on-scroll-up": "~/.local/bin/sensitivity-waybar touchpad up",
+        "on-scroll-down": "~/.local/bin/sensitivity-waybar touchpad down",
+        // interval: display refresh rate in seconds, not the sensitivity step size
+        "interval": 1,
+        "format": "PAD {}",
+        "tooltip": false
+    },
     "hyprland/workspaces": {
         "on-click": "activate",
         "format": "{name}"

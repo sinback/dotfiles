@@ -1,0 +1,32 @@
+#!/bin/bash
+
+HYPRLAND_CONF="$HOME/.config/hypr/hyprland.conf"
+TP_STATE="/tmp/sensitivity-trackpoint"
+TD_STATE="/tmp/sensitivity-touchpad"
+
+cleanup() {
+    tp_val=$(cat "$TP_STATE" 2>/dev/null)
+    td_val=$(cat "$TD_STATE" 2>/dev/null)
+
+    [[ -n "$tp_val" ]] && sed -i \
+        "/tpps\/2-elan-trackpoint/,/^}/ s/^\(\s*sensitivity = \).*/\1$tp_val/" \
+        "$HYPRLAND_CONF"
+    [[ -n "$td_val" ]] && sed -i \
+        "/synps\/2-synaptics-touchpad/,/^}/ s/^\(\s*sensitivity = \).*/\1$td_val/" \
+        "$HYPRLAND_CONF"
+    exit 0
+}
+
+trap cleanup SIGTERM
+
+# Initialize state files from current hyprland.conf
+tp_init=$(grep -A10 "tpps/2-elan-trackpoint" "$HYPRLAND_CONF" \
+    | grep "sensitivity" | grep -oP '[-0-9.]+')
+td_init=$(grep -A10 "synps/2-synaptics-touchpad" "$HYPRLAND_CONF" \
+    | grep "sensitivity" | grep -oP '[-0-9.]+')
+
+[[ -n "$tp_init" ]] && echo "$tp_init" > "$TP_STATE"
+[[ -n "$td_init" ]] && echo "$td_init" > "$TD_STATE"
+
+sleep infinity &
+wait $!
