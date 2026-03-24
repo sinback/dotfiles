@@ -1,0 +1,6 @@
+TODO Claude + sinback: we should take some notes about what pacman and paru packages are necessary
+
+# Terminal emulators (under evaluation)
+# wezterm-git (AUR) — use git version, stable wezterm package has Wayland/Hyprland bugs
+# kitty
+# ghostty

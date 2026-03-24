@@ -1,0 +1,2 @@
+TODO Claude + sinback: philosophize on shells to use or if we should try new ones
+TODO sinback: migrate existing .bashrc, .profile, .zshrc, alias files, etc. etc. here

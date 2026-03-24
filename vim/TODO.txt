@@ -1,0 +1,1 @@
+TODO sinback: migrate existing vim/neovim setup from other computers here

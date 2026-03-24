@@ -1,0 +1,19 @@
+# No pics
+*.png
+*.jpg
+
+# No scratchpads
+for_claude.txt
+for_sinback.txt
+resume_id.txt
+
+# Binary/generated files
+config/.config/dconf/user
+config/.config/Thunar/
+config/.config/xfce4/
+
+# Claude Code workspace files
+.claude/
+
+# No wallpapers
+config/.config/Wallpapers/

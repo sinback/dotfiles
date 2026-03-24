@@ -1,0 +1,31 @@
+#!/bin/bash
+
+WALLPAPER_DIR="$HOME/.config/Wallpapers"
+CURRENT_FILE="/tmp/swww-current-wallpaper"
+
+while true; do
+    current=$(cat "$CURRENT_FILE" 2>/dev/null || echo "")
+
+    mapfile -d '' images < <(find "$WALLPAPER_DIR" -type f \( \
+        -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" \
+        -o -iname "*.gif" -o -iname "*.webp" \
+    \) -print0)
+
+    if [[ ${#images[@]} -eq 0 ]]; then
+        sleep 900
+        continue
+    fi
+
+    if [[ ${#images[@]} -gt 1 ]]; then
+        while true; do
+            next="${images[$RANDOM % ${#images[@]}]}"
+            [[ "$next" != "$current" ]] && break
+        done
+    else
+        next="${images[0]}"
+    fi
+
+    swww img "$next"
+    echo "$next" > "$CURRENT_FILE"
+    sleep 900
+done
