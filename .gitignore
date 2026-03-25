@@ -17,3 +17,6 @@ config/.config/xfce4/
 
 # No wallpapers
 config/.config/Wallpapers/
+
+# ML4W is for reference only
+ml4w/
