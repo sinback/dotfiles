@@ -1,0 +1,19 @@
+#!/bin/bash
+# Apply matugen-generated Hyprland border colors without a full hyprctl reload.
+# Called as the matugen post_hook after colors.conf is regenerated.
+
+COLORS="$HOME/.config/hypr/colors.conf"
+
+get_color() {
+    grep "^\$$1 " "$COLORS" | grep -oP 'rgba\(\w+\)'
+}
+
+primary=$(get_color primary)
+secondary=$(get_color secondary)
+surface_variant=$(get_color surface_variant)
+
+[[ -n "$primary" && -n "$secondary" ]] && \
+    hyprctl keyword general:col.active_border "$primary $secondary 45deg"
+
+[[ -n "$surface_variant" ]] && \
+    hyprctl keyword general:col.inactive_border "$surface_variant"

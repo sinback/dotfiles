@@ -3,6 +3,8 @@
 WALLPAPER_DIR="$HOME/.config/Wallpapers"
 CURRENT_FILE="/tmp/swww-current-wallpaper"
 
+echo "start"
+
 while true; do
     current=$(cat "$CURRENT_FILE" 2>/dev/null || echo "")
 
@@ -12,7 +14,8 @@ while true; do
     \) -print0)
 
     if [[ ${#images[@]} -eq 0 ]]; then
-        sleep 900
+        #sleep 900
+        sleep 10
         continue
     fi
 
@@ -27,5 +30,6 @@ while true; do
 
     swww img "$next"
     echo "$next" > "$CURRENT_FILE"
+    matugen image "$next" -m dark --source-color-index 1
     sleep 900
 done
