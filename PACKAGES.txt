@@ -3,6 +3,10 @@ TODO Claude + sinback: we should take some notes about what pacman and paru pack
 # Theming
 # matugen (AUR) — Material You color generation from wallpaper
 
+# Screenshots / color picking
+# hyprshot (AUR) — screenshot tool (region: Super+Shift+S, or bar button)
+# hyprpicker (AUR) — color picker, -a copies hex to clipboard (Super+Shift+C, or bar button)
+
 # Terminal emulators (under evaluation)
 # wezterm-git (AUR) — use git version, stable wezterm package has Wayland/Hyprland bugs
 # kitty

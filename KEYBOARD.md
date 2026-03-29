@@ -16,6 +16,8 @@ Non-obvious input behaviours worth remembering.
 | Super+Space | rofi app launcher |
 | Super+Period | rofimoji emoji picker (light skin tone) |
 | Super+Return | Terminal (kitty) |
+| Super+Shift+S | Screenshot (region select → saved to file) |
+| Super+Shift+C | Color picker (picks from screen → hex copied to clipboard) |
 
 ## Window management
 
