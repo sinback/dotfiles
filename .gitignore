@@ -18,5 +18,8 @@ config/.config/xfce4/
 # No wallpapers
 config/.config/Wallpapers/
 
+# Matugen generates this
+config/.config/ironbar/colors.css
+
 # ML4W is for reference only
 ml4w/

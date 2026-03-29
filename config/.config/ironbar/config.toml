@@ -1,0 +1,114 @@
+position = "top"
+height = 30
+anchor_to_edges = true
+
+# ── Left ──────────────────────────────────────────────────────────────────────
+
+[[start]]
+type = "workspaces"
+name = "workspaces"
+# all_monitors = false  # uncomment when using multiple monitors
+
+[[start]]
+type = "focused"
+name = "window"
+show_icon = true
+truncate = { mode = "end", length = 60 }
+
+# ── Center ────────────────────────────────────────────────────────────────────
+
+[[center]]
+type = "clock"
+name = "clock"
+format = "%H:%M"
+
+# ── Right ─────────────────────────────────────────────────────────────────────
+
+## TODO debug these, they're not perfect yet but we should focus on styling first
+## TrackPoint sensitivity — scroll to adjust, slider shows current value.
+## on_change receives the new absolute value as $0.
+#[[end]]
+#type = "custom"
+#name = "trackpoint-sensitivity"
+#on_scroll_up = "~/.local/bin/sensitivity-waybar trackpoint up"
+#on_scroll_down = "~/.local/bin/sensitivity-waybar trackpoint down"
+#
+#[[end.bar]]
+#type = "label"
+#label = "TP"
+#
+#[[end.bar]]
+#type = "slider"
+#min = -1.0
+#max = 1.0
+#step = 0.05
+#length = 100
+#show_label = true
+## poll every 500ms so the display stays in sync with sensitivity-daemon writes
+#value = "500:cat /tmp/sensitivity-trackpoint"
+##on_change = "echo {} > /tmp/sensitivity-trackpoint && hyprctl keyword 'device[tpps/2-elan-trackpoint]:sensitivity' {}"
+#on_change = "!/bin/sh -c echo $0 > /tmp/sensitivity-trackpoint && hyprctl keyword 'device[tpps/2-elan-trackpoint]: sensitivity' $0"
+#
+#[[end]]
+#type = "custom"
+#name = "touchpad-sensitivity"
+#on_scroll_up = "~/.local/bin/sensitivity-waybar touchpad up"
+#on_scroll_down = "~/.local/bin/sensitivity-waybar touchpad down"
+#
+#[[end.bar]]
+#type = "slider"
+#min = 0.05
+#max = 1.0
+#step = 0.05
+#length = 100
+#show_label = true
+#value = "500:cat /tmp/sensitivity-touchpad"
+#on_change = "echo {} > /tmp/sensitivity-touchpad && hyprctl keyword 'device[synps/2-synaptics-touchpad]:sensitivity' {}"
+#
+#[[end.bar]]
+#type = "label"
+#label = "PAD"
+
+[[end]]
+type = "custom"
+name = "tools"
+
+[[end.bar]]
+type = "button"
+label = ""
+on_click = "!hyprshot -m region"
+
+[[end.bar]]
+type = "button"
+label = ""
+on_click = "!hyprpicker -a"
+
+[[end]]
+type = "volume"
+name = "pulseaudio"
+on_click = "!pavucontrol"
+
+[[end]]
+type = "network_manager"
+name = "network"
+
+[[end]]
+type = "sys_info"
+name = "cpu"
+# TODO: verify exact sys_info format tokens — likely {cpu_percent}, {mem_percent}, {temp_c}
+format = ["{cpu_percent}% ", "{mem_percent}% "]
+
+[[end]]
+type = "script"
+name = "backlight"
+cmd = "brightnessctl -d amdgpu_bl1 | grep -oP '\\d+(?=%)' | head -1 | xargs -I{} echo '{}% '"
+interval = 2000
+
+[[end]]
+type = "battery"
+name = "battery"
+format = "{percentage}%"
+
+[[end]]
+type = "tray"
+name = "tray"

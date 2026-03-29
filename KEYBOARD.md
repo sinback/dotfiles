@@ -49,8 +49,8 @@ Note: compose sequences do not work in kitty due to kitty's keyboard protocol. U
 
 ## Scroll speed
 
-The TrackPoint and touchpad scroll speed can be tuned live from the Waybar widgets
-flanking the clock (scroll the widget to adjust sensitivity).
+The TrackPoint and touchpad scroll speed can be tuned live from the ironbar sensitivity
+sliders (currently a work in progress — scroll or drag to adjust).
 
 Hold **PrtScr** while scrolling for temporarily faster scroll speed (applies to both
 TrackPoint and touchpad). Releases back to normal on key release.
