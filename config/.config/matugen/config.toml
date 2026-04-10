@@ -20,3 +20,16 @@ input_path = '~/.config/matugen/templates/waybar-colors.css'
 output_path = '~/.config/ironbar/colors.css'
 # load-css both applies the new colors AND refreshes the file watcher
 post_hook = 'ironbar style load-css ~/.config/ironbar/colors.css'
+
+# nvm, I don't really like Helix that much
+[templates.helix]
+input_path = '~/.config/matugen/templates/helix.toml'
+output_path = '~/.config/helix/themes/matugen.toml'
+# refresh theme (pretty sure we can't have fancy animation for this, turn off if annoying)
+# TODO replace 'hx' with whatever all the helix pids are? also, this signal doesn't seem to work based on one-shot testing so what's going on?
+#post_hook = 'pkill -USR1 hx'
+
+[templates.nvim]
+input_path = '~/.config/matugen/templates/nvim-colors.vim'
+output_path = '~/.config/nvim/colors/matugen.vim'
+post_hook = 'pkill -SIGUSR1 nvim'

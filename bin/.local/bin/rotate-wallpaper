@@ -1,7 +1,7 @@
 #!/bin/bash
 
 WALLPAPER_DIR="$HOME/.config/Wallpapers"
-CURRENT_FILE="/tmp/swww-current-wallpaper"
+CURRENT_FILE="/tmp/awww-current-wallpaper"
 
 echo "start"
 
@@ -28,7 +28,7 @@ while true; do
         next="${images[0]}"
     fi
 
-    swww img "$next"
+    awww img "$next"
     echo "$next" > "$CURRENT_FILE"
     matugen image "$next" -m dark --source-color-index 1
     sleep 30
