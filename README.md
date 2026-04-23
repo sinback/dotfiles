@@ -8,6 +8,7 @@ sinback's dotfiles for fbash (Arch Linux / Hyprland).
 |-----------|---------|--------------|
 | `config/` | App configs mirroring `~/.config/` | `stow config` |
 | `bin/` | User scripts mirroring `~/.local/bin/` | `stow bin` |
+| `home/` | Dotfiles that live directly in `$HOME` (e.g. `.XCompose`) | `stow home` |
 | `shells/` | Shell configs (migration in progress) | `stow shells` |
 | `vim/` | Vim/Neovim config (migration in progress) | `stow vim` |
 

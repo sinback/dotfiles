@@ -42,6 +42,9 @@ Right Alt is the compose key. Press it, then a sequence to produce special chara
 | RAlt `~` `n` | ñ |
 | RAlt `-` `-` `-` | — (em dash) |
 | RAlt `-` `-` | – (en dash) |
+| RAlt `n` `b` | ⬭ (nib angle — 2D nib footprint) |
+| RAlt `p` `t` | 📐 (pen-to-paper — 3D pen tilt) |
+| RAlt `/` `/` | ⟋ (penmanship slant — 2D letter lean; overrides default `\`) |
 
 Press Escape to cancel an in-progress compose sequence.
 

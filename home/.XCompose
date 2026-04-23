@@ -1,0 +1,11 @@
+# Inherit system default compose sequences (é, —, ü, etc.)
+include "%L"
+
+# Dossier handwriting-discussion glyphs.
+# These three symbols disambiguate angles that otherwise all get called "slant":
+#   ⬭  nib angle (2D nib footprint orientation)
+#   📐 pen-to-paper angle (3D pen tilt out of page plane)
+#   ⟋  penmanship slant (2D letter lean within the page)
+<Multi_key> <n> <b>          : "⬭"   U2B2D     # nib angle
+<Multi_key> <p> <t>          : "📐"  U1F4D0    # pen-to-paper (pen tilt)
+<Multi_key> <slash> <slash>  : "⟋"   U27CF     # penmanship slant (overrides default \)
