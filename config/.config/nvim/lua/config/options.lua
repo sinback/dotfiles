@@ -1,3 +1,6 @@
+-- 24-bit color (required by nvim-colorizer and our matugen guifg/guibg highlights)
+vim.opt.termguicolors = true
+
 -- LSP Server to use for TypeScript.
 ---@type "vtsls" | "tsgo"
 --vim.g.lazyvim_ts_lsp = "vtsls" -- currently the default
