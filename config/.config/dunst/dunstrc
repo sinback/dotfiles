@@ -1,0 +1,2 @@
+[global]
+    script = ~/.local/bin/dunst-workspace-badge

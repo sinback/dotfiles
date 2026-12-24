@@ -1,0 +1,20 @@
+#!/bin/bash
+# Listens to Hyprland IPC socket and clears workspace notification badges
+# when the user switches to that workspace.
+
+BADGE_FILE="/tmp/dunst-urgent-workspaces"
+SOCKET="$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket2.sock"
+
+socat -u "UNIX-CONNECT:$SOCKET" - | while IFS= read -r line; do
+    event="${line%%>>*}"
+    data="${line#*>>}"
+
+    if [[ "$event" == "workspace" ]]; then
+        ws_id=$(hyprctl workspaces -j | \
+            jq -r --arg name "$data" '.[] | select(.name == $name) | .id' 2>/dev/null)
+        if [[ -n "$ws_id" ]]; then
+            grep -v "^${ws_id}$" "$BADGE_FILE" 2>/dev/null > "${BADGE_FILE}.tmp" || true
+            mv "${BADGE_FILE}.tmp" "$BADGE_FILE"
+        fi
+    fi
+done

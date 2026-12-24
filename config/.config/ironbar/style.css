@@ -42,6 +42,12 @@
     border-radius: 4px;
 }
 
+/* Workspace notification badges (fed by dunst-workspace-badge) */
+#ws-badges {
+    color: @error;
+    padding: 0 6px;
+}
+
 /* Clock */
 #clock {
     background-color: @primary_container;

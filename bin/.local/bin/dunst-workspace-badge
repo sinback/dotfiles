@@ -1,0 +1,23 @@
+#!/bin/bash
+# Called by dunst on each notification. Fuzzy-matches the notifying app to a
+# Hyprland window class, finds its workspace, and marks it in the badge state file.
+#
+# Dunst sets: DUNST_APP_NAME, DUNST_URGENCY, DUNST_SUMMARY, etc.
+
+BADGE_FILE="/tmp/dunst-urgent-workspaces"
+
+[[ -z "$DUNST_APP_NAME" ]] && exit 0
+
+app_lower=$(echo "$DUNST_APP_NAME" | tr '[:upper:]' '[:lower:]')
+active_ws=$(hyprctl monitors -j | jq -r '.[0].activeWorkspace.id')
+
+# Case-insensitive substring match against window class
+ws_id=$(hyprctl clients -j | jq -r \
+    --arg app "$app_lower" \
+    '.[] | select(.class | ascii_downcase | contains($app)) | .workspace.id' \
+    | head -1)
+
+if [[ -n "$ws_id" && "$ws_id" != "$active_ws" && "$ws_id" != "-1" ]]; then
+    { cat "$BADGE_FILE" 2>/dev/null; echo "$ws_id"; } | sort -nu > "${BADGE_FILE}.tmp"
+    mv "${BADGE_FILE}.tmp" "$BADGE_FILE"
+fi

@@ -1,0 +1,21 @@
+#!/bin/bash
+# Disconnect Bluetooth headphones "C16" with audio+visual feedback.
+# Bound to XF86HangupPhone in hyprland.conf.
+
+set -u
+source "$HOME/.local/lib/bt-helpers.sh"
+
+DEVICE="C16"
+
+mac=$(btmac "$DEVICE") || {
+    notify-feedback error "$DEVICE not paired" "No paired Bluetooth device matches '$DEVICE'"
+    exit 1
+}
+
+# (timeout can't run shell functions like btdisconnect, so call bluetoothctl directly)
+if timeout 10 bluetoothctl disconnect "$mac" >/dev/null 2>&1; then
+    notify-feedback success "$DEVICE disconnected" --icon audio-headphones
+else
+    notify-feedback error "$DEVICE disconnect failed" "Was it already disconnected?"
+    exit 1
+fi

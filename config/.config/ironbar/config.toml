@@ -1,6 +1,8 @@
 position = "top"
 height = 30
 anchor_to_edges = true
+# close popups (calendar, volume, ...) by clicking anywhere outside them
+popup_autohide = true
 
 # ── Left ──────────────────────────────────────────────────────────────────────
 
@@ -8,6 +10,13 @@ anchor_to_edges = true
 type = "workspaces"
 name = "workspaces"
 # all_monitors = false  # uncomment when using multiple monitors
+
+[[start]]
+type = "script"
+name = "ws-badges"
+# one "● N" per badged workspace, e.g. "● 1 ● 3"
+cmd = "sed 's/^/● /' /tmp/dunst-urgent-workspaces 2>/dev/null | tr '\n' ' '"
+interval = 1000
 
 [[start]]
 type = "focused"
@@ -95,8 +104,7 @@ name = "network"
 [[end]]
 type = "sys_info"
 name = "cpu"
-# TODO: verify exact sys_info format tokens — likely {cpu_percent}, {mem_percent}, {temp_c}
-format = ["{cpu_percent}% ", "{mem_percent}% "]
+format = ["{cpu_percent}% ", "{memory_percent}% "]
 
 [[end]]
 type = "script"

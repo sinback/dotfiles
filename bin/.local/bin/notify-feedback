@@ -1,0 +1,45 @@
+#!/bin/bash
+# Hotkey-feedback helper: pairs a notify-send notification with a system sound.
+# Use this from convenience-key scripts so audio + visual feedback stays
+# consistent across hotkeys.
+#
+# Usage:
+#   notify-feedback success TITLE [BODY] [--icon NAME] [--sound-sink SINK]
+#   notify-feedback error   TITLE [BODY] [--icon NAME]
+#   notify-feedback info    TITLE [BODY] [--icon NAME]
+
+set -u
+
+SOUNDS=/usr/share/sounds/freedesktop/stereo
+
+kind=${1:-}; shift || true
+title=${1:-}; shift || true
+body=""
+icon=""
+sound_sink=""
+
+case "$kind" in
+  success) sound=$SOUNDS/complete.oga;     urgency=normal;   timeout=2000; default_icon=dialog-information ;;
+  error)   sound=$SOUNDS/dialog-error.oga; urgency=critical; timeout=4000; default_icon=dialog-error ;;
+  info)    sound=$SOUNDS/bell.oga;         urgency=normal;   timeout=2000; default_icon=dialog-information ;;
+  *)       echo "notify-feedback: unknown kind '$kind' (use success|error|info)" >&2; exit 2 ;;
+esac
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --icon)       icon=$2; shift 2 ;;
+    --sound-sink) sound_sink=$2; shift 2 ;;
+    --)           shift; body="$*"; break ;;
+    *)            if [[ -z "$body" ]]; then body=$1; else body="$body $1"; fi; shift ;;
+  esac
+done
+
+[[ -z "$icon" ]] && icon=$default_icon
+
+if [[ -n "$sound_sink" ]]; then
+  paplay --device="$sound_sink" "$sound" 2>/dev/null &
+else
+  paplay "$sound" 2>/dev/null &
+fi
+
+notify-send -i "$icon" -u "$urgency" -t "$timeout" "$title" "$body"

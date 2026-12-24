@@ -30,6 +30,6 @@ while true; do
 
     awww img "$next"
     echo "$next" > "$CURRENT_FILE"
-    matugen image "$next" -m dark --source-color-index 1
-    sleep 30
+    matugen image "$next" -m dark
+    sleep 900
 done

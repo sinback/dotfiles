@@ -2,6 +2,8 @@
 " Source: ~/.config/matugen/templates/nvim-colors.vim
 " Output: ~/.config/nvim/colors/matugen.vim
 
+
+let g:colors_name = "matugen"
 " --- Editor background ---
 hi Normal       guibg=#0B090A guifg={{ colors.on_background.default.hex }}
 

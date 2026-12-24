@@ -1,0 +1,42 @@
+#!/bin/bash
+# Connect Bluetooth headphones "C16", force A2DP stereo, set as default sink,
+# and give audio+visual feedback. Bound to XF86PickupPhone in hyprland.conf.
+
+set -u
+source "$HOME/.local/lib/bt-helpers.sh"
+
+DEVICE="C16"
+
+mac=$(btmac "$DEVICE") || {
+    notify-feedback error "$DEVICE not paired" "No paired Bluetooth device matches '$DEVICE'"
+    exit 1
+}
+
+if ! timeout 10 bluetoothctl connect "$mac" >/dev/null 2>&1; then
+    notify-feedback error "$DEVICE connection failed" "Check that the device is powered on"
+    exit 1
+fi
+
+card="bluez_card.${mac//:/_}"
+
+# Force stereo (A2DP) profile. Profile name changed across PipeWire versions;
+# try the modern hyphenated form first, fall back to the legacy underscored form.
+pactl set-card-profile "$card" a2dp-sink 2>/dev/null \
+    || pactl set-card-profile "$card" a2dp_sink 2>/dev/null \
+    || true
+
+# Wait briefly for the sink to settle, then make it the default.
+for _ in 1 2 3 4 5; do
+    sink=$(pactl list short sinks | awk -v m="${mac//:/_}" 'tolower($2) ~ tolower(m) { print $2; exit }')
+    [[ -n "${sink:-}" ]] && break
+    sleep 0.2
+done
+
+if [[ -n "${sink:-}" ]]; then
+    pactl set-default-sink "$sink"
+    notify-feedback success "$DEVICE connected" "Switched to stereo (A2DP)" \
+        --icon audio-headphones --sound-sink "$sink"
+else
+    notify-feedback success "$DEVICE connected" "But no A2DP sink found — check pactl" \
+        --icon audio-headphones
+fi

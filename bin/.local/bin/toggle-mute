@@ -1,0 +1,15 @@
+#!/bin/bash
+# XF86AudioMute handler. Normally toggles output mute. While hyprlock is up,
+# muting still works but unmuting is refused (nobody at a locked machine
+# should be able to turn its sound back on); a notice fades in on the lock
+# screen instead. See hyprlock-fade and the lock-notice label in hyprlock.conf.
+
+if pgrep -x hyprlock >/dev/null; then
+    if [[ $(pamixer --get-mute) == true ]]; then
+        exec ~/.local/bin/hyprlock-fade show lock-notice \
+            "Can't unmute while the screen is locked"
+    fi
+    exec pamixer --mute
+fi
+
+exec pamixer --toggle-mute

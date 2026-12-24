@@ -1,0 +1,177 @@
+#!/bin/bash
+# Fade text in and out on a hyprlock label.
+#
+# hyprlock can't animate label opacity by itself, but it re-runs a label's
+# command whenever it gets SIGUSR2, as long as the label opts in with
+# `cmd[update:0:1]` (update:0 = never poll; :1 = allow forced updates).
+# This script steps a Pango `alpha` value frame by frame and sends SIGUSR2
+# after each frame so hyprlock redraws.
+#
+# Each named "channel" is one label. Add one to hyprlock.conf like this:
+#
+#   label {
+#       text = cmd[update:0:1] ~/.local/bin/hyprlock-fade read my-channel
+#       ...
+#   }
+#
+# Usage:
+#   hyprlock-fade show NAME MARKUP [--in MS] [--hold MS] [--out MS] [--fps N]
+#       Fade MARKUP in, keep it up for --hold ms, then fade it out. MARKUP is
+#       Pango markup, so <b>, <i>, <span foreground=...> etc. work; escape a
+#       literal & < > yourself. Calling show again on a channel that's already
+#       animating takes over from its current opacity, so repeat presses
+#       restart the hold time without flicker. --hold -1 keeps it up until
+#       you call `hide`.
+#   hyprlock-fade hide NAME [--out MS] [--fps N]
+#       Fade out whatever the channel is showing now.
+#   hyprlock-fade read NAME
+#       Print the channel's current markup. This is what the hyprlock label runs.
+#
+# An animation stops on its own, and its channel is cleared, when hyprlock exits.
+
+set -u
+
+STATE_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/hyprlock-fade"
+
+die() { echo "hyprlock-fade: $*" >&2; exit 2; }
+
+valid_name() { [[ $1 =~ ^[A-Za-z0-9_.-]+$ ]] || die "bad channel name '$1'"; }
+
+cmd=${1:-}; shift || true
+name=${1:-}; shift || true
+[[ -n $cmd && -n $name ]] || die "usage: hyprlock-fade show|hide|read NAME ..."
+valid_name "$name"
+
+markup_file="$STATE_DIR/$name.markup"
+alpha_file="$STATE_DIR/$name.alpha"   # current opacity, 0..1000
+text_file="$STATE_DIR/$name.text"     # markup being faded, without the alpha span
+pid_file="$STATE_DIR/$name.pid"
+
+if [[ $cmd == read ]]; then
+    cat "$markup_file" 2>/dev/null
+    exit 0
+fi
+
+text=""
+if [[ $cmd == show ]]; then
+    text=${1-}; shift || true
+    [[ -n $text ]] || die "show needs MARKUP"
+elif [[ $cmd != hide ]]; then
+    die "unknown command '$cmd'"
+fi
+
+fade_in=250 hold=2500 fade_out=600 fps=30
+while [[ $# -gt 0 ]]; do
+    case $1 in
+        --in)   fade_in=$2;  shift 2 ;;
+        --hold) hold=$2;     shift 2 ;;
+        --out)  fade_out=$2; shift 2 ;;
+        --fps)  fps=$2;      shift 2 ;;
+        *) die "unknown option '$1'" ;;
+    esac
+done
+for v in "$fade_in" "$fade_out" "$fps"; do
+    [[ $v =~ ^[0-9]+$ ]] || die "durations and fps must be non-negative integers"
+done
+[[ $hold =~ ^-?[0-9]+$ ]] || die "--hold must be an integer"
+(( fps > 0 )) || die "--fps must be positive"
+
+mkdir -p "$STATE_DIR"
+
+# Take over the channel: stop whichever animation is already running on it,
+# and start from the opacity it had reached.
+# A replaced animation leaves the channel's state alone (see its TERM trap);
+# wait for it to die so the two never write frames at the same time.
+if [[ -f $pid_file ]]; then
+    old_pid=$(<"$pid_file")
+    if [[ $old_pid =~ ^[0-9]+$ ]] && kill "$old_pid" 2>/dev/null; then
+        for _ in {1..50}; do kill -0 "$old_pid" 2>/dev/null || break; sleep 0.01; done
+    fi
+fi
+alpha=$(cat "$alpha_file" 2>/dev/null)
+[[ $alpha =~ ^[0-9]+$ ]] || alpha=0
+
+if [[ $cmd == hide ]]; then
+    text=$(cat "$text_file" 2>/dev/null)
+    [[ -n $text && $alpha -gt 0 ]] || exit 0
+fi
+
+# Interruptible sleep: bash defers traps until a foreground child exits, so
+# sleep in the background and wait, letting a takeover's SIGTERM land at once.
+nap_pid=""
+nap() { sleep "$1" & nap_pid=$!; wait "$nap_pid"; nap_pid=""; }
+
+frame_sleep=$(awk -v f="$fps" 'BEGIN { printf "%.4f", 1 / f }')
+
+# Write one frame and ask hyprlock to redraw. Returns nonzero once hyprlock
+# is gone, which ends the animation.
+render() {
+    local a=$1 tmp="$markup_file.$BASHPID"
+    if (( a <= 0 )); then
+        : > "$tmp"
+    else
+        # Pango's alpha attribute takes 1..65535.
+        local pango=$(( a * 65535 / 1000 ))
+        (( pango < 1 )) && pango=1
+        printf '<span alpha="%d">%s</span>\n' "$pango" "$text" > "$tmp"
+    fi
+    mv -f "$tmp" "$markup_file"   # atomic, so hyprlock never reads half a frame
+    echo "$a" > "$alpha_file"
+    pkill -USR2 -x hyprlock
+}
+
+# Animate opacity from $1 to $2 (0..1000) over $3 ms with smoothstep easing.
+tween() {
+    local from=$1 to=$2 ms=$3
+    # Progress comes from the wall clock, not a frame count, so per-frame
+    # overhead drops frames instead of stretching the fade.
+    local start=${EPOCHREALTIME/[.,]/} t eased   # µs
+    while :; do
+        if (( ms <= 0 )); then
+            t=1000
+        else
+            t=$(( (${EPOCHREALTIME/[.,]/} - start) / ms ))   # µs / ms = progress in 0..1000
+            (( t > 1000 )) && t=1000
+        fi
+        eased=$(( t * t * (3000 - 2 * t) / 1000000 ))   # 3t^2 - 2t^3, scaled by 1000
+        render $(( from + (to - from) * eased / 1000 )) || return 1
+        (( t >= 1000 )) && return 0
+        nap "$frame_sleep"
+    done
+}
+
+animate() {
+    echo "$BASHPID" > "$pid_file"
+    replaced=0
+    cleanup() {
+        [[ -n $nap_pid ]] && kill "$nap_pid" 2>/dev/null
+        rm -f "$markup_file.$BASHPID"
+        (( replaced )) && return
+        # Finished, or hyprlock went away: clear the channel so stale text
+        # never shows up on the next lock.
+        rm -f "$pid_file" "$text_file"
+        : > "$markup_file"
+        echo 0 > "$alpha_file"
+    }
+    trap 'replaced=1; exit 0' TERM
+    trap cleanup EXIT
+
+    if [[ $cmd == show ]]; then
+        printf '%s' "$text" > "$text_file"
+        # Scale fade-in time by how far there is left to go.
+        tween "$alpha" 1000 $(( fade_in * (1000 - alpha) / 1000 )) || exit 0
+        # Hold in short naps so we notice hyprlock exiting.
+        local held=0
+        while (( hold < 0 || held < hold )); do
+            nap 0.2
+            held=$(( held + 200 ))
+            pgrep -x hyprlock >/dev/null || exit 0
+        done
+        alpha=1000
+    fi
+    tween "$alpha" 0 $(( fade_out * alpha / 1000 )) || exit 0
+}
+
+# Run in the background so callers (keybinds) return right away.
+animate </dev/null >/dev/null 2>&1 &
+disown
