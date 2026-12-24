@@ -259,9 +259,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("systemctl --user start xdg-desktop-portal-gtk")
     hl.exec_cmd("hypridle")
     hl.exec_cmd("awww-daemon && sleep 0.5 && ~/.local/bin/rotate-wallpaper")
-    -- TODO this should have been commented out
-    -- hl.exec_cmd("ironbar")
     hl.exec_cmd("~/.local/bin/sensitivity-daemon")
-    hl.exec_cmd("sleep 1 && ironbar style load-css ~/.config/ironbar/colors.css")
+    -- TODO i think this doesn't do anything because waybar is the real bar
+    --hl.exec_cmd("sleep 1 && ironbar style load-css ~/.config/ironbar/colors.css")
     hl.exec_cmd("~/.local/bin/hypr-ws-badge-clear")
 end)
