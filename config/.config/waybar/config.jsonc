@@ -13,6 +13,7 @@
     ],
     "modules-right": [
         "idle_inhibitor",
+        "custom/audio-sink",
         "pulseaudio",
         "pulseaudio/slider",
         "network",
@@ -41,6 +42,15 @@
         "interval": 1,
         "format": "PAD {}",
         "tooltip": false
+    },
+    // Default output; long-running script, redraws on pactl events.
+    // Click: rofi picker. Right-click: next output. Both move all streams.
+    "custom/audio-sink": {
+        "exec": "~/.local/bin/audio-sink watch",
+        "return-type": "json",
+        "format": "{}",
+        "on-click": "~/.local/bin/audio-sink menu",
+        "on-click-right": "~/.local/bin/audio-sink next"
     },
     "hyprland/workspaces": {
         "on-click": "activate",

@@ -1,0 +1,71 @@
+#!/bin/bash
+# Default audio output: show it in waybar and switch it.
+#
+#   audio-sink watch   long-running; prints a waybar JSON line on every change
+#   audio-sink menu    rofi picker of all outputs
+#   audio-sink next    cycle to the next output
+#   audio-sink set N   switch to sink named N
+#
+# "Switching" means: make N the default sink AND move every playing stream to
+# it, so there is only ever one active output. (Moving streams is what the
+# volume cap relies on: each sink keeps its own remembered volume.)
+
+status() {
+    local name desc class icon
+    name=$(pactl get-default-sink)
+    desc=$(pactl -f json list sinks | jq -r --arg n "$name" \
+        '.[] | select(.name == $n) | .description')
+    case "$name" in
+        raop_sink.*) class=airplay; icon="" ;;
+        *bluez*)     class=bluetooth; icon="" ;;
+        *)           class=local; icon="" ;;
+    esac
+    jq -nc --arg t "$icon ${desc:-$name}" --arg c "$class" \
+        --arg tip "$name" '{text: $t, class: $c, tooltip: $tip}'
+}
+
+switch_to() {
+    local sink=$1 id
+    pactl set-default-sink "$sink" || return 1
+    for id in $(pactl list short sink-inputs | cut -f1); do
+        pactl move-sink-input "$id" "$sink"
+    done
+}
+
+case "$1" in
+    watch)
+        status
+        # Redraw whenever sinks or the default change (also covers sinks
+        # appearing/disappearing as speakers come and go).
+        pactl subscribe | grep --line-buffered -E "on (sink|server)" |
+            while read -r _; do status; done
+        ;;
+    menu)
+        # One snapshot of the sink list, so what rofi shows and what we look
+        # up afterwards cannot drift apart. Matched by label text, not position.
+        current=$(pactl get-default-sink)
+        rows=$(pactl -f json list sinks | jq -r --arg n "$current" \
+            '.[] | [(if .name == $n then "● " else "  " end) + .description, .name] | @tsv')
+        choice=$(cut -f1 <<<"$rows" | rofi -dmenu -i -p "output") || exit 0
+        [[ -n $choice ]] || exit 0
+        name=$(awk -F'\t' -v c="$choice" '
+            function bare(s) { sub(/^(● |  )/, "", s); sub(/^[ \t]+/, "", s); return s }
+            bare($1) == bare(c) {print $2; exit}' <<<"$rows")
+        [[ -n $name ]] && switch_to "$name"
+        ;;
+    next)
+        current=$(pactl get-default-sink)
+        mapfile -t names < <(pactl -f json list sinks | jq -r '.[].name')
+        for i in "${!names[@]}"; do
+            [[ ${names[$i]} == "$current" ]] && break
+        done
+        switch_to "${names[$(((i + 1) % ${#names[@]}))]}"
+        ;;
+    set)
+        switch_to "$2"
+        ;;
+    *)
+        echo "usage: audio-sink watch|menu|next|set NAME" >&2
+        exit 1
+        ;;
+esac

@@ -59,6 +59,7 @@ button:hover {
 #backlight,
 #network,
 #pulseaudio,
+#custom-audio-sink,
 #tray,
 #idle_inhibitor,
 #keyboard-state {
@@ -165,6 +166,16 @@ button:hover {
 #pulseaudio {
     background-color: @primary_container;
     color: @on_primary_container;
+}
+
+#custom-audio-sink {
+    background-color: @secondary_container;
+    color: @on_secondary_container;
+}
+
+#custom-audio-sink.airplay {
+    background-color: @tertiary_container;
+    color: @on_tertiary_container;
 }
 
 #pulseaudio.muted {

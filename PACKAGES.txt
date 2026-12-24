@@ -19,3 +19,7 @@ TODO Claude + sinback: we should take some notes about what pacman and paru pack
 # wezterm-git (AUR) — use git version, stable wezterm package has Wayland/Hyprland bugs
 # kitty
 # ghostty
+
+# Audio / AirPlay to Sonos
+# pipewire-zeroconf — mDNS discovery + RAOP (AirPlay) sinks; enabled via .config/pipewire/pipewire.conf.d/50-raop.conf
+# avahi — mDNS daemon, needs `systemctl enable --now avahi-daemon`
