@@ -46,7 +46,10 @@ case "$1" in
         current=$(pactl get-default-sink)
         rows=$(pactl -f json list sinks | jq -r --arg n "$current" \
             '.[] | [(if .name == $n then "● " else "  " end) + .description, .name] | @tsv')
-        choice=$(cut -f1 <<<"$rows" | rofi -dmenu -i -p "output") || exit 0
+        # rofi's default is click = highlight, double-click = choose. Make a
+        # single click choose, since this menu is opened with the mouse.
+        choice=$(cut -f1 <<<"$rows" | rofi -dmenu -i -p "output" \
+            -me-select-entry '' -me-accept-entry MousePrimary) || exit 0
         [[ -n $choice ]] || exit 0
         name=$(awk -F'\t' -v c="$choice" '
             function bare(s) { sub(/^(● |  )/, "", s); sub(/^[ \t]+/, "", s); return s }
