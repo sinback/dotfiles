@@ -3,18 +3,21 @@
 # Bound to XF86HangupPhone in hyprland.conf.
 
 set -u
+# Keybinds run with Hyprland's PATH, which lacks ~/.local/bin (notify-feedback).
+PATH="$HOME/.local/bin:$PATH"
 source "$HOME/.local/lib/bt-helpers.sh"
 
 DEVICE="C16"
 
-mac=$(btmac "$DEVICE") || {
-    notify-feedback error "$DEVICE not paired" "No paired Bluetooth device matches '$DEVICE'"
+mac=$(btmac "$DEVICE" 2>/dev/null) || {
+    # Run the lookup again to show why it failed (not paired, or ambiguous).
+    notify-feedback error "$DEVICE: no unique paired device" "$(btmac "$DEVICE" 2>&1)"
     exit 1
 }
 
 # (timeout can't run shell functions like btdisconnect, so call bluetoothctl directly)
 if timeout 10 bluetoothctl disconnect "$mac" >/dev/null 2>&1; then
-    notify-feedback success "$DEVICE disconnected" --icon audio-headphones
+    notify-feedback success "$DEVICE disconnected" --icon audio-headphones --no-sound
 else
     notify-feedback error "$DEVICE disconnect failed" "Was it already disconnected?"
     exit 1

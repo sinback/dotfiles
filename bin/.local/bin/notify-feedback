@@ -4,9 +4,12 @@
 # consistent across hotkeys.
 #
 # Usage:
-#   notify-feedback success TITLE [BODY] [--icon NAME] [--sound-sink SINK]
-#   notify-feedback error   TITLE [BODY] [--icon NAME]
-#   notify-feedback info    TITLE [BODY] [--icon NAME]
+#   notify-feedback success TITLE [BODY] [--icon NAME] [--sound-sink SINK] [--no-sound]
+#   notify-feedback error   TITLE [BODY] [--icon NAME] [--no-sound]
+#   notify-feedback info    TITLE [BODY] [--icon NAME] [--no-sound]
+#
+# --no-sound: notification only, e.g. when the device itself already
+# announces the event (Bluetooth headsets saying "connected").
 
 set -u
 
@@ -29,6 +32,7 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --icon)       icon=$2; shift 2 ;;
     --sound-sink) sound_sink=$2; shift 2 ;;
+    --no-sound)   sound=""; shift ;;
     --)           shift; body="$*"; break ;;
     *)            if [[ -z "$body" ]]; then body=$1; else body="$body $1"; fi; shift ;;
   esac
@@ -36,7 +40,9 @@ done
 
 [[ -z "$icon" ]] && icon=$default_icon
 
-if [[ -n "$sound_sink" ]]; then
+if [[ -z "$sound" ]]; then
+  :
+elif [[ -n "$sound_sink" ]]; then
   paplay --device="$sound_sink" "$sound" 2>/dev/null &
 else
   paplay "$sound" 2>/dev/null &
