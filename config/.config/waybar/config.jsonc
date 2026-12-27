@@ -3,7 +3,7 @@
     "height": 30,
     "spacing": 4,
     "modules-left": [
-        "image#redbeansand",
+        "custom/redbeansand",
         "hyprland/workspaces",
         "hyprland/window"
     ],
@@ -54,17 +54,13 @@
         "on-click-right": "~/.local/bin/audio-sink next"
     },
     // redbeansand (~/redbeansand): click to open the app's dedicated workspace.
-    "image#redbeansand": {
-        "multiple": true,
-        "size": 22,
-        "entries": [
-            {
-                "path": "/home/sinback/redbeansand/assets/waybar-icon-22.png",
-                "tooltip": "redbeansand",
-                "marker": "bean",  // waybar rejects entries without a marker
-                "on-click": "~/redbeansand/bin/redbeansand open"
-            }
-        ]
+    // The bean icon is a CSS background (style.css); the script adds the
+    // "active" class while that workspace is focused.
+    "custom/redbeansand": {
+        "exec": "~/redbeansand/bin/redbeansand-waybar",
+        "return-type": "json",
+        "format": "{}",
+        "on-click": "~/redbeansand/bin/redbeansand open"
     },
     "hyprland/workspaces": {
         "on-click": "activate",

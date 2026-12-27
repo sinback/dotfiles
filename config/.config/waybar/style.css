@@ -46,14 +46,25 @@ button:hover {
     color: @on_primary_container;
 }
 
-#image.redbeansand {
-    padding: 0 2px 0 4px;
+/* redbeansand launcher: bean drawn as a background, the module text is blank */
+#custom-redbeansand {
+    min-width: 22px;
+    padding: 0 5px;
+    margin-left: 2px;
+    background-image: url("/home/sinback/redbeansand/assets/waybar-icon-22.png");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 22px 22px;
 }
 
-#image.redbeansand button {
-    background: transparent;
-    padding: 0 4px;
-    min-height: 0;
+#custom-redbeansand:hover {
+    background-color: rgba(0, 0, 0, 0.2);
+}
+
+/* same matugen colors as #workspaces button.active */
+#custom-redbeansand.active {
+    background-color: @primary_container;
+    box-shadow: inset 0 -3px @on_primary_container;
 }
 
 #workspaces button.urgent {
