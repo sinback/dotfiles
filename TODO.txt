@@ -1,1 +1,0 @@
-- super-enter launches terminal such that it takes up the whole screen to start; it feels like to see "where it's really supposed to be" i fix by super-F'ing (fullscreening), then super-Fing again (un-fullscreening). it's really annoying
