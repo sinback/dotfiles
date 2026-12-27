@@ -31,3 +31,6 @@ alias vim="nvim"
 # Bluetooth helpers (btconnect, btdisconnect, btmac)
 [ -f "$HOME/.local/lib/bt-helpers.sh" ] && source "$HOME/.local/lib/bt-helpers.sh"
 . "$HOME/.cargo/env"
+
+# khal should use system python install
+alias khal='PYENV_VERSION=system khal'
