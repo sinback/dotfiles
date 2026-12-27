@@ -10,6 +10,13 @@
   # use each calendar's color as synced from Google
   color = auto
 
+  # redbeansand's own calendars: "reminders" (two-way synced with the
+  # "redbeansand reminders" Google calendar) and "local" (never synced).
+  [[redbeansand]]
+  path = ~/.local/share/calendars/redbeansand/*
+  type = discover
+  color = auto
+
 [locale]
 # redbeansand parses `khal list --json` output and passes dates to khal, so
 # keep dateformat/datetimeformat ISO.

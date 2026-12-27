@@ -1,5 +1,8 @@
-# vdirsyncer: Google Calendar -> local vdir (~/.local/share/calendars/google/),
-# read by khal and redbeansand.
+# vdirsyncer: Google Calendar <-> local vdirs, read by khal and redbeansand.
+#
+#   google_calendar        read-only  ~/.local/share/calendars/google/<id>/
+#   redbeansand_reminders  two-way    ~/.local/share/calendars/redbeansand/reminders/
+#   (~/.local/share/calendars/redbeansand/local/ is local-only: no pair on purpose)
 #
 # The Google OAuth client ID and secret are in mode-0600 files outside this
 # repo, next to the token vdirsyncer writes (~/.local/share/vdirsyncer/, mode 0700):
@@ -14,13 +17,27 @@ status_path = "~/.local/share/vdirsyncer/status/"
 [pair google_calendar]
 a = "google_calendar_local"
 b = "google_calendar_remote"
-# Every calendar Google offers (pick them at calendar.google.com/calendar/syncselect).
-collections = ["from b"]
+# Explicit list instead of "from b", so the two-way "redbeansand reminders"
+# calendar (pair below) is never also pulled in read-only here. Downside: a
+# calendar you newly follow in Google only syncs once it's added to this list
+# (`vdirsyncer discover` with a scratch "from b" config shows the IDs).
+# Calendars, by display name:
+#   Personal                     sara.sinback@gmail.com
+#   Partiful                     131cde18a0dc7241f9eced982c27a7387a1e7c0dd88b0c9c37aacf8902292491@group.calendar.google.com
+#   tΞp Calendar!                2kor8c81f14rf4o0fbbv2koq4c@group.calendar.google.com
+#   draft for classes            6h2k3p8r0gufakq7p7raloi068@group.calendar.google.com
+#   Team Bea Village Schedule    98cea17cd3eb85822e4b71aa729d207a9448f1805797ee9f0cb7a84b5d5f0af0@group.calendar.google.com
+#   Holidays in United States    cln2stbjc4hmgrrcd5i62ua0ctp6utbg5pr2sor1dhimsp31e8n6errfctm6abj3dtmg@virtual
+#   Art Grant Schedule           dkqlonpdq3n202v5j0p534ki04@group.calendar.google.com
+#   Sara's Fam                   family02801786960306395392@group.calendar.google.com
+#   Office Hours                 i5i9lp3h3la9ujtncfc597tju0@group.calendar.google.com
+#   draft for classes next fall  jh0kk8m4mat64gfuu8nfnc38fs@group.calendar.google.com
+collections = ["sara.sinback@gmail.com", "131cde18a0dc7241f9eced982c27a7387a1e7c0dd88b0c9c37aacf8902292491@group.calendar.google.com", "2kor8c81f14rf4o0fbbv2koq4c@group.calendar.google.com", "6h2k3p8r0gufakq7p7raloi068@group.calendar.google.com", "98cea17cd3eb85822e4b71aa729d207a9448f1805797ee9f0cb7a84b5d5f0af0@group.calendar.google.com", "cln2stbjc4hmgrrcd5i62ua0ctp6utbg5pr2sor1dhimsp31e8n6errfctm6abj3dtmg@virtual", "dkqlonpdq3n202v5j0p534ki04@group.calendar.google.com", "family02801786960306395392@group.calendar.google.com", "i5i9lp3h3la9ujtncfc597tju0@group.calendar.google.com", "jh0kk8m4mat64gfuu8nfnc38fs@group.calendar.google.com"]
 # Create missing local collections without prompting.
 implicit = "create"
 metadata = ["color", "displayname"]
-# One-way for now: the remote is read-only, so Google always wins and local
-# edits are discarded. Revisit when redbeansand starts creating events.
+# One-way: the remote is read-only, so Google always wins and local edits are
+# discarded. redbeansand only writes to the reminders pair below.
 conflict_resolution = "b wins"
 
 [storage google_calendar_local]
@@ -42,3 +59,28 @@ client_secret.fetch = ["command", "cat", "~/.local/share/vdirsyncer/google_clien
 # Cost: full history syncs (~27 MB, ~13 s per no-change sync in Dec 2026).
 # Calendars only hold VEVENTs anyway: Google rejects VTODO, and reminders
 # live in the separate Tasks API.
+
+# --- redbeansand reminders: two-way --------------------------------------
+# A dedicated secondary Google calendar ("redbeansand reminders") that
+# redbeansand writes timed reminders to, as VEVENTs with VALARMs. Unlike the
+# Tasks API it keeps due *times*. Small, so it syncs fast.
+
+[pair redbeansand_reminders]
+a = "redbeansand_local"
+b = "redbeansand_remote"
+collections = [["reminders", "reminders", "28243a8beb57496a8d19279c54167b9e9a589b7c6921a7cfb16d50b0dbf40371@group.calendar.google.com"]]
+implicit = "create"
+metadata = ["color", "displayname"]
+# A reminder edited on both sides between syncs: Google (e.g. the phone) wins.
+conflict_resolution = "b wins"
+
+[storage redbeansand_local]
+type = "filesystem"
+path = "~/.local/share/calendars/redbeansand/"
+fileext = ".ics"
+
+[storage redbeansand_remote]
+type = "google_calendar"
+token_file = "~/.local/share/vdirsyncer/google_token"
+client_id.fetch = ["command", "cat", "~/.local/share/vdirsyncer/google_client_id"]
+client_secret.fetch = ["command", "cat", "~/.local/share/vdirsyncer/google_client_secret"]
