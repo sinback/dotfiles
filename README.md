@@ -11,6 +11,7 @@ sinback's dotfiles for fbash (Arch Linux / Hyprland).
 | `home/` | Dotfiles that live directly in `$HOME` (e.g. `.XCompose`) | `stow home` |
 | `shells/` | Shell configs (migration in progress) | `stow shells` |
 | `vim/` | Vim/Neovim config (migration in progress) | `stow vim` |
+| `ssh/` | SSH configuration mirroring `~/.ssh`| `stow ssh` |
 
 ## Setup
 
@@ -19,6 +20,10 @@ Requires [GNU Stow](https://www.gnu.org/software/stow/). From the repo root:
 ```bash
 stow config
 stow bin
+stow home
+stow shells
+stow vim
+stow ssh
 ```
 
 Make sure `~/.local/bin` is on your `$PATH`.

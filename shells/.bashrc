@@ -34,3 +34,6 @@ alias vim="nvim"
 
 # khal should use system python install
 alias khal='PYENV_VERSION=system khal'
+
+# ssh-agent
+export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"
