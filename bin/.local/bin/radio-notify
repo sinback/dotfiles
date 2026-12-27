@@ -1,0 +1,69 @@
+#!/bin/bash
+# Notify whenever Wi-Fi gets blocked or unblocked (rfkill), e.g. by the F8
+# airplane-mode key. The key itself is handled below Hyprland (firmware /
+# kernel), so instead of binding it we watch the result: `rfkill event`
+# streams every radio's block state as it changes.
+#
+# Long-running; started from hyprland.lua's autostart.
+
+set -u
+PATH="$HOME/.local/bin:$PATH"   # Hyprland's PATH lacks ~/.local/bin
+
+declare -A soft hard   # per rfkill index, wlan radios only
+
+# Print "on", "soft" or "hard" for the combined Wi-Fi state.
+wifi_state() {
+    local i
+    for i in "${!hard[@]}"; do (( hard[$i] )) && { echo hard; return; }; done
+    for i in "${!soft[@]}"; do (( soft[$i] )) && { echo soft; return; }; done
+    echo on
+}
+
+# rfkill event lines look like:
+#   2026-12-26 20:54:09,969567-05:00: idx 2 type 1 op 0 soft 0 hard 0
+# type 1 = wlan; op 0 = added, 1 = removed, 2 = changed.
+re='idx ([0-9]+) type ([0-9]+) op ([0-9]+) soft ([01]) hard ([01])'
+
+last=""          # empty until the initial dump has been read
+exec {ev}< <(stdbuf -oL rfkill event)
+
+while :; do
+    # Gather a burst of events (one key press can change several radios),
+    # then act once it goes quiet.
+    read -r -t 0.3 line <&"$ev"; rc=$?
+    (( rc == 0 || rc > 128 )) || exit 1   # rfkill event went away (EOF)
+    if (( rc == 0 )); then
+        [[ $line =~ $re ]] || continue
+        idx=${BASH_REMATCH[1]} type=${BASH_REMATCH[2]} op=${BASH_REMATCH[3]}
+        [[ $type == 1 ]] || continue
+        if [[ $op == 1 ]]; then
+            unset "soft[$idx]" "hard[$idx]"
+        else
+            soft[$idx]=${BASH_REMATCH[4]} hard[$idx]=${BASH_REMATCH[5]}
+        fi
+        continue
+    fi
+
+    now=$(wifi_state)
+    if [[ -z $last ]]; then
+        last=$now   # startup state: nothing changed, so stay quiet
+        continue
+    fi
+    [[ $now == "$last" ]] && continue
+    last=$now
+
+    case $now in
+        on)
+            notify-feedback success "Wi-Fi on" "Radio unblocked" \
+                --icon network-wireless --no-sound ;;
+        soft)
+            # rfkill doesn't say who blocked the radio (F8 and `rfkill block`
+            # look identical), so name the ways back instead of a cause.
+            notify-feedback error "Wi-Fi off" "Press F8 or run \`rfkill unblock wlan\` to turn it back on" \
+                --icon network-wireless-offline ;;
+        hard)
+            # A physical switch or the firmware; software can't undo this.
+            notify-feedback error "Wi-Fi off" "Blocked by a hardware switch or the firmware" \
+                --icon network-wireless-offline ;;
+    esac
+done

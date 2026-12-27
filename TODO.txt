@@ -1,4 +1,1 @@
-- right now my keyboard hotkey for disconnecting wlan actually works but I want it to provide more clarity about when it acts because when I accidentally hit it it was super annoying to figure out why my internet didn't work and that I needed to press it again to make it work. let's figure out why it actually works and add a notification protocol similar to how we did in connect-C16 and disconnect-C16; we can break out the notification sending stuff into reusable helper scripts if that makes sense
-- ^ I have no idea what this item was about
 - super-enter launches terminal such that it takes up the whole screen to start; it feels like to see "where it's really supposed to be" i fix by super-F'ing (fullscreening), then super-Fing again (un-fullscreening). it's really annoying
-- wallpaper reload isn't happening; can't remember if I commented out a sleep months ago or it's related to the hyprconf2lua transition
