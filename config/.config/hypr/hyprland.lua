@@ -260,7 +260,5 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("hypridle")
     hl.exec_cmd("awww-daemon && sleep 0.5 && ~/.local/bin/rotate-wallpaper")
     hl.exec_cmd("~/.local/bin/sensitivity-daemon")
-    -- TODO i think this doesn't do anything because waybar is the real bar
-    --hl.exec_cmd("sleep 1 && ironbar style load-css ~/.config/ironbar/colors.css")
     hl.exec_cmd("~/.local/bin/hypr-ws-badge-clear")
 end)

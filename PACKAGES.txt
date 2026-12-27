@@ -11,7 +11,7 @@ TODO Claude + sinback: we should take some notes about what pacman and paru pack
 # hyprpicker (AUR) — color picker, -a copies hex to clipboard (Super+Shift+C, or bar button)
 
 # Bar / notifications
-# ironbar — Wayland status bar
+# waybar — Wayland status bar
 # dunst — notification daemon; runs the dunst-workspace-badge hook on every notification
 # socat — used by hypr-ws-badge-clear to listen on the Hyprland event socket
 
