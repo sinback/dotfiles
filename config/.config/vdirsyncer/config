@@ -34,7 +34,11 @@ read_only = true
 token_file = "~/.local/share/vdirsyncer/google_token"
 client_id.fetch = ["command", "cat", "~/.local/share/vdirsyncer/google_client_id"]
 client_secret.fetch = ["command", "cat", "~/.local/share/vdirsyncer/google_client_secret"]
-# Google rejects VTODO; reminders/tasks are a separate API.
-item_types = ["VEVENT"]
-start_date = "datetime.now() - timedelta(days=365)"
-end_date = "datetime.now() + timedelta(days=730)"
+# No item_types / start_date / end_date on purpose. Any of them makes
+# vdirsyncer list items with a CalDAV calendar-query, and Google answers that
+# with hrefs for split recurring series ("..._R20240121T210000@google.com")
+# that it then 404s on fetch (NotFoundError in get_multi), failing the whole
+# calendar. Without filters it uses a plain PROPFIND listing, which works.
+# Cost: full history syncs (~27 MB, ~13 s per no-change sync in Dec 2026).
+# Calendars only hold VEVENTs anyway: Google rejects VTODO, and reminders
+# live in the separate Tasks API.
