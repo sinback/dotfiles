@@ -46,6 +46,16 @@ button:hover {
     color: @on_primary_container;
 }
 
+#image.redbeansand {
+    padding: 0 2px 0 4px;
+}
+
+#image.redbeansand button {
+    background: transparent;
+    padding: 0 4px;
+    min-height: 0;
+}
+
 #workspaces button.urgent {
     background-color: @error_container;
     color: @on_error_container;

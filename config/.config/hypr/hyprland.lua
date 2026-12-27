@@ -252,6 +252,14 @@ hl.bind("switch:off:Lid Switch", function()
         scale = 1.00 })
 end, { locked = true })
 
+-- redbeansand (~/redbeansand): rules for its dedicated workspace + app window.
+-- pcall so a missing or broken checkout can't take down the rest of this config.
+local rbs_ok, rbs_err = pcall(dofile, os.getenv("HOME") .. "/redbeansand/hypr/redbeansand.lua")
+if not rbs_ok then
+    local msg = tostring(rbs_err):gsub("'", "'\\''")
+    hl.exec_cmd("notify-send -u critical 'redbeansand: Hyprland rules failed to load' '" .. msg .. "'")
+end
+
 -- Autostart
 hl.on("hyprland.start", function()
     hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
