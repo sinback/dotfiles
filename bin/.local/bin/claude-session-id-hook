@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+
+SESSION_ID=$(jq -r '.session_id // empty')
+if [ -n "$CLAUDE_ENV_FILE" ] && [ -n "$SESSION_ID" ]; then
+  grep -q "CLAUDE_CODE_SESSION_ID=" "$CLAUDE_ENV_FILE" 2>/dev/null || \
+    echo "export CLAUDE_CODE_SESSION_ID=\"$SESSION_ID\"" >> "$CLAUDE_ENV_FILE"
+fi
