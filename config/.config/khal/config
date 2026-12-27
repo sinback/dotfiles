@@ -1,0 +1,24 @@
+# khal: reads the vdirs that vdirsyncer syncs (see ../vdirsyncer/config).
+# Arch's /usr/bin/khal uses `#!/usr/bin/env python`, so under pyenv run it as
+# `PYENV_VERSION=system khal`.
+
+[calendars]
+
+  [[google]]
+  path = ~/.local/share/calendars/google/*
+  type = discover
+  # use each calendar's color as synced from Google
+  color = auto
+
+[locale]
+# redbeansand parses `khal list --json` output and passes dates to khal, so
+# keep dateformat/datetimeformat ISO.
+firstweekday = 6
+timeformat = %H:%M
+dateformat = %Y-%m-%d
+longdateformat = %Y-%m-%d
+datetimeformat = %Y-%m-%d %H:%M
+longdatetimeformat = %Y-%m-%d %H:%M
+
+[default]
+highlight_event_days = True

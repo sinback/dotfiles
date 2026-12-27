@@ -23,3 +23,9 @@ TODO Claude + sinback: we should take some notes about what pacman and paru pack
 # Audio / AirPlay to Sonos
 # pipewire-zeroconf — mDNS discovery + RAOP (AirPlay) sinks; enabled via .config/pipewire/pipewire.conf.d/50-raop.conf
 # avahi — mDNS daemon, needs `systemctl enable --now avahi-daemon`
+
+# Calendar (Google Calendar sync; read by redbeansand)
+# vdirsyncer — syncs Google Calendar (CalDAV) to ~/.local/share/calendars/google; enable `vdirsyncer.timer` (systemd --user)
+# python-aiohttp-oauthlib — vdirsyncer's Google OAuth support
+# khal — calendar CLI over the synced vdirs; run as `PYENV_VERSION=system khal` under pyenv
+# aylurs-gtk-shell — AGS v3, runs the redbeansand app (~/redbeansand)

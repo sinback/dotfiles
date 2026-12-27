@@ -1,0 +1,39 @@
+# vdirsyncer: Google Calendar -> local vdir (~/.local/share/calendars/google/),
+# read by khal and redbeansand.
+#
+# The Google OAuth client ID and secret live in KWallet (Secret Service):
+#   secret-tool store --label='vdirsyncer Google client ID' service vdirsyncer key google-client-id
+#   secret-tool store --label='vdirsyncer Google client secret' service vdirsyncer key google-client-secret
+# First run: `vdirsyncer discover` (opens a browser for consent), then `vdirsyncer sync`.
+# After that, vdirsyncer.timer (systemd --user) syncs every ~15 min.
+
+[general]
+status_path = "~/.local/share/vdirsyncer/status/"
+
+[pair google_calendar]
+a = "google_calendar_local"
+b = "google_calendar_remote"
+# Every calendar Google offers (pick them at calendar.google.com/calendar/syncselect).
+collections = ["from b"]
+# Create missing local collections without prompting.
+implicit = "create"
+metadata = ["color", "displayname"]
+# One-way for now: the remote is read-only, so Google always wins and local
+# edits are discarded. Revisit when redbeansand starts creating events.
+conflict_resolution = "b wins"
+
+[storage google_calendar_local]
+type = "filesystem"
+path = "~/.local/share/calendars/google/"
+fileext = ".ics"
+
+[storage google_calendar_remote]
+type = "google_calendar"
+read_only = true
+token_file = "~/.local/share/vdirsyncer/google_token"
+client_id.fetch = ["command", "secret-tool", "lookup", "service", "vdirsyncer", "key", "google-client-id"]
+client_secret.fetch = ["command", "secret-tool", "lookup", "service", "vdirsyncer", "key", "google-client-secret"]
+# Google rejects VTODO; reminders/tasks are a separate API.
+item_types = ["VEVENT"]
+start_date = "datetime.now() - timedelta(days=365)"
+end_date = "datetime.now() + timedelta(days=730)"
