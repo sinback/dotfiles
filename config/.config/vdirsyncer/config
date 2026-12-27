@@ -1,9 +1,10 @@
 # vdirsyncer: Google Calendar -> local vdir (~/.local/share/calendars/google/),
 # read by khal and redbeansand.
 #
-# The Google OAuth client ID and secret live in KWallet (Secret Service):
-#   secret-tool store --label='vdirsyncer Google client ID' service vdirsyncer key google-client-id
-#   secret-tool store --label='vdirsyncer Google client secret' service vdirsyncer key google-client-secret
+# The Google OAuth client ID and secret are in mode-0600 files outside this
+# repo, next to the token vdirsyncer writes (~/.local/share/vdirsyncer/, mode 0700):
+#   google_client_id, google_client_secret
+# See ~/redbeansand/docs/google-calendar-setup.md.
 # First run: `vdirsyncer discover` (opens a browser for consent), then `vdirsyncer sync`.
 # After that, vdirsyncer.timer (systemd --user) syncs every ~15 min.
 
@@ -31,8 +32,8 @@ fileext = ".ics"
 type = "google_calendar"
 read_only = true
 token_file = "~/.local/share/vdirsyncer/google_token"
-client_id.fetch = ["command", "secret-tool", "lookup", "service", "vdirsyncer", "key", "google-client-id"]
-client_secret.fetch = ["command", "secret-tool", "lookup", "service", "vdirsyncer", "key", "google-client-secret"]
+client_id.fetch = ["command", "cat", "~/.local/share/vdirsyncer/google_client_id"]
+client_secret.fetch = ["command", "cat", "~/.local/share/vdirsyncer/google_client_secret"]
 # Google rejects VTODO; reminders/tasks are a separate API.
 item_types = ["VEVENT"]
 start_date = "datetime.now() - timedelta(days=365)"
