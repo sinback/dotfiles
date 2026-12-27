@@ -1,0 +1,45 @@
+#!/bin/bash
+# Make each newly connected hardware output (Bluetooth or USB headphones, a
+# dock, a TV over HDMI, ...) the active output, like PulseAudio's
+# module-switch-on-connect. The switch goes through `audio-sink set`, so it
+# is exactly the same as picking the output by hand in the waybar menu: it
+# becomes the default and every playing stream moves to it. When the output
+# goes away, WirePlumber falls back to the one used before it.
+#
+# Only reacts to outputs that appear after it starts; the ones already there
+# at login are left alone.
+#
+# This replaced a WirePlumber Lua script that never fired (see git history);
+# a script in the session can be tested and restarted without touching
+# WirePlumber.
+#
+# Long-running; started from hyprland.lua's autostart.
+
+set -u
+PATH="$HOME/.local/bin:$PATH"   # Hyprland's PATH lacks ~/.local/bin
+
+# Print the name of sink INDEX if it is real hardware with something
+# attached; print nothing otherwise.
+switchable_sink() {
+    pactl -f json list sinks | jq -r --argjson i "$1" '
+        .[] | select(.index == $i)
+        # Hardware only: skips virtual sinks (null sinks, loopbacks, filters)
+        # and AirPlay speakers, which come and go with the network.
+        | select(.properties["device.api"] == "alsa" or
+                 .properties["device.api"] == "bluez5")
+        # Skip an output whose port says nothing is plugged in.
+        | select(.active_port as $a |
+                 ([.ports[] | select(.name == $a) | .availability][0]
+                  // "") != "not available")
+        | .name'
+}
+
+pactl subscribe | while read -r _ event _ kind index; do
+    [[ $event == "'new'" && $kind == sink ]] || continue
+    index=${index#\#}
+    # The sink can take a moment to show its ports and properties.
+    sleep 0.3
+    name=$(switchable_sink "$index")
+    [[ -n $name ]] || continue
+    audio-sink set "$name"
+done
