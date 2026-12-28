@@ -31,5 +31,5 @@ TODO Claude + sinback: we should take some notes about what pacman and paru pack
 # aylurs-gtk-shell — AGS v3, runs the redbeansand app (~/redbeansand)
 
 # redbeansand launcher (the `/` prompt in the redbeansand workspace)
-# glances — system monitor, run by /glances
+# glances (pip install glances, not pacman) — system monitor, run by /glances
 # vte4 — GTK4 terminal widget it runs in
