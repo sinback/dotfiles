@@ -12,6 +12,7 @@ sinback's dotfiles for fbash (Arch Linux / Hyprland).
 | `shells/` | Shell configs (migration in progress) | `stow shells` |
 | `vim/` | Vim/Neovim config (migration in progress) | `stow vim` |
 | `ssh/` | SSH configuration mirroring `~/.ssh`| `stow ssh` |
+| `obsidian/` | Obsidian vault settings (Vim key bindings etc.), no notes | see [Obsidian](#obsidian) |
 
 ## Setup
 
@@ -27,6 +28,19 @@ stow ssh
 ```
 
 Make sure `~/.local/bin` is on your `$PATH`.
+
+## Obsidian
+
+Settings live inside each vault, so stow targets the vault instead of `$HOME`:
+
+```bash
+mkdir -p ~/"Obsidian Vault"
+stow --no-folding -t ~/"Obsidian Vault" obsidian
+```
+
+About `--no-folding`: if a target directory doesn't exist yet, Stow by default symlinks the whole directory ("tree folding") instead of the files in it. Here that would make `.obsidian/` itself a link into this repo, so everything Obsidian writes there, including `workspace.json` (which lists open note paths) and downloaded plugins, would land in the repo. With `--no-folding`, `.obsidian/` is a real directory and only the tracked files are links.
+
+If Obsidian has already created these files, add `--adopt`, then check `git diff`: adopting replaces the repo's copies with the vault's.
 
 ## System config
 

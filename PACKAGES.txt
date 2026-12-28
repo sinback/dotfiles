@@ -29,3 +29,6 @@ TODO Claude + sinback: we should take some notes about what pacman and paru pack
 # python-aiohttp-oauthlib — vdirsyncer's Google OAuth support
 # khal — calendar CLI over the synced vdirs; run as `PYENV_VERSION=system khal` under pyenv
 # aylurs-gtk-shell — AGS v3, runs the redbeansand app (~/redbeansand)
+
+# Notes
+# obsidian — settings tracked in obsidian/ (see README)
